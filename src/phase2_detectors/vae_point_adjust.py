@@ -8,9 +8,12 @@ Supervisor: Prof. Andrea Colagrossi
 
 PURPOSE
 -------
-This script re-evaluates the VAE using the POINT-ADJUST protocol from
-Hundman et al. (2018) so that our numbers are directly comparable to the
-published benchmark.
+This script re-evaluates the VAE using the POINT-ADJUST protocol.
+(Correction, October 2026: point-adjust was introduced by Xu et al., WWW 2018,
+and adopted for SMAP/MSL by Su et al., KDD 2019. Hundman et al. 2018 score
+anomalous events, not point-adjusted time steps. The reference values 0.7519 /
+0.6955 used below could not be traced to Hundman et al. 2018 and must not be
+cited as their results.)
 
 WHAT IS POINT-ADJUST?
 ---------------------
@@ -18,7 +21,7 @@ In our previous evaluation, we labeled windows as anomalous only if
 >=10% of their timesteps overlapped with a ground-truth anomaly window.
 This is strict — it requires the detector to flag the WINDOW as a whole.
 
-Hundman et al. (2018) use a different protocol at the TIMESTEP level:
+Point-adjust (Xu et al. 2018) works at the TIMESTEP level:
   1. For each timestep in the test split, predict 0 or 1 (nominal/anomalous)
   2. Apply point-adjust: if ANY timestep within a ground-truth anomaly
      window is predicted as anomalous (1), then ALL timesteps in that
@@ -33,9 +36,9 @@ WHY THIS MATTERS:
   not necessarily the exact onset timestep.
 
   Point-adjust will give HIGHER recall (and therefore higher F1) for the
-  same detector compared to our previous protocol. This is why Hundman's
-  published F1 scores (SMAP=0.752, MSL=0.696) are higher than what we
-  observed with our stricter window-overlap protocol.
+  same detector compared to our previous protocol. (The reference values
+  SMAP=0.752 and MSL=0.696 used in the thesis are not traceable to
+  Hundman et al. 2018; see the correction note above.)
 
 IMPLEMENTATION:
   Rather than training new VAEs (which would take 30 minutes), we load
@@ -99,7 +102,7 @@ FIGURE_FILE  = FIGURES_DIR / "vae_point_adjust_overview.png"
 
 print("=" * 70)
 print("VAE ANOMALY DETECTION — POINT-ADJUST EVALUATION")
-print("Protocol: Hundman et al. (2018) — KDD 2018")
+print("Protocol: point-adjust (Xu et al. 2018; Su et al. 2019 on SMAP/MSL)")
 print("=" * 70)
 print(f"Device: {DEVICE}")
 
@@ -165,7 +168,7 @@ def windows_to_timestep_scores(window_errors, signal_len, window_size, step_size
 
 def point_adjust(y_true_ts, y_pred_ts):
     """
-    Apply the point-adjust rule from Hundman et al. (2018).
+    Apply the point-adjust rule (Xu et al. 2018).
 
     For each contiguous anomaly segment in y_true_ts:
       If ANY timestep in that segment is predicted as 1 (anomalous),
@@ -442,7 +445,7 @@ for col, label in [("pa_best_f1","PA best threshold"),
     print(f"  SMAP — mean={smap[col].mean():.4f}  median={smap[col].median():.4f}")
     print(f"  MSL  — mean={msl[col].mean():.4f}  median={msl[col].median():.4f}")
 
-print(f"\nHundman 2018 LSTM (point-adjust, published):")
+print(f"\nThesis reference values (NOT traceable to Hundman et al. 2018; do not cite):")
 print(f"  SMAP — F1=0.7519")
 print(f"  MSL  — F1=0.6955")
 
@@ -466,7 +469,7 @@ print(f"\nSaved: {RESULTS_CSV}")
 
 fig, axes = plt.subplots(1, 2, figsize=(16, 6))
 fig.suptitle(
-    "VAE Anomaly Detection — Point-Adjust Evaluation (Hundman 2018 Protocol)\n"
+    "VAE Anomaly Detection — Point-Adjust Evaluation (Xu et al. 2018 protocol)\n"
     "NASA SMAP/MSL — Mehrab Jamshidi, PoliMi 2026",
     fontsize=13, fontweight="bold"
 )
@@ -478,30 +481,30 @@ colors = ["#2c7bb6" if "contextual" in str(r.anomaly_class) else "#fdae61"
           for _, r in df_s.iterrows()]
 ax.bar(range(len(df_s)), df_s.pa_best_f1.values, color=colors, width=0.8)
 ax.axhline(0.7519, color="red",    linestyle="--", linewidth=1.5,
-           label="Hundman SMAP F1=0.752")
+           label="thesis reference SMAP F1=0.752 (unverified)")
 ax.axhline(0.6955, color="orange", linestyle="--", linewidth=1.5,
-           label="Hundman MSL  F1=0.696")
+           label="thesis reference MSL  F1=0.696 (unverified)")
 from matplotlib.patches import Patch
 ax.legend(handles=[
     Patch(facecolor="#2c7bb6", label="Contextual"),
     Patch(facecolor="#fdae61", label="Point"),
-    plt.Line2D([0],[0], color="red",    linestyle="--", label="Hundman SMAP=0.752"),
-    plt.Line2D([0],[0], color="orange", linestyle="--", label="Hundman MSL=0.696"),
+    plt.Line2D([0],[0], color="red",    linestyle="--", label="thesis ref. SMAP=0.752 (unverified)"),
+    plt.Line2D([0],[0], color="orange", linestyle="--", label="thesis ref. MSL=0.696 (unverified)"),
 ], fontsize=8)
 ax.set_title("VAE F1 per channel — point-adjust (sorted)", fontsize=11)
 ax.set_ylabel("F1 score"); ax.set_xlabel("Channel rank")
 ax.set_ylim(0, 1.05); ax.grid(True, alpha=0.3)
 
-# Panel 2: Comparison our PA vs Hundman by spacecraft
+# Panel 2: our PA against the unverified thesis reference values
 ax = axes[1]
-cats = ["VAE PA best\n(SMAP)", "VAE PA best\n(MSL)", "Hundman LSTM\n(SMAP)", "Hundman LSTM\n(MSL)"]
+cats = ["VAE PA best\n(SMAP)", "VAE PA best\n(MSL)", "thesis ref.\n(SMAP)", "thesis ref.\n(MSL)"]
 vals = [smap.pa_best_f1.mean(), msl.pa_best_f1.mean(), 0.7519, 0.6955]
 colors2 = ["#1a9641","#1a9641","#d73027","#d73027"]
 bars = ax.bar(cats, vals, color=colors2, width=0.5, alpha=0.85)
 for bar, val in zip(bars, vals):
     ax.text(bar.get_x()+bar.get_width()/2, bar.get_height()+0.01,
             f"{val:.3f}", ha="center", fontsize=11, fontweight="bold")
-ax.set_title("VAE (point-adjust) vs Hundman 2018 LSTM", fontsize=11)
+ax.set_title("VAE (point-adjust) vs unverified thesis reference values", fontsize=11)
 ax.set_ylabel("Mean F1 score"); ax.set_ylim(0, 1.05)
 ax.grid(True, alpha=0.3)
 

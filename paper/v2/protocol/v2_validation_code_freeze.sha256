@@ -1,0 +1,11 @@
+# v2 validation code frozen before any confirmatory (set I) result was computed
+# 2026-10-02T18:23:52+02:00
+086312145fa71894543e9d6cc7536eb2dbe002d341386a42727b55fc809d03ce *analysis/v2_validation.py
+b3fbafc3c341a7d74ce29ba9e7bfce32d03ae0e7fb53f4c336cff6fdb4382d6a *analysis/v2_common.py
+2f0453cc76c5bdf089e9ea2f4f2734c89e1e4d53c48bf1a06b1ed0642c232d7b *analysis/v2_stats.py
+9c1cbe609253fdd3c6229ed5802d2a2643db3912efde94dc694f69d4d1a294da *analysis/wp2_severity_metric.py
+a429733833a646d395f36feb94db22622ea31980cc2cde2c1b10b1fa700e2dd9 *analysis/wp2_validity.py
+
+# Amendment A8 (2026-10-11T21:18:42+02:00): v2_validation.py amended for the retrained generator
+# (exploratory learned-model lines only; diff in v2_validation_A8.diff). Confirmatory path unchanged.
+7089bf647f72b49441c56fdc416df462fd5da7fd753f107128f424acc08705c8 *analysis/v2_validation.py

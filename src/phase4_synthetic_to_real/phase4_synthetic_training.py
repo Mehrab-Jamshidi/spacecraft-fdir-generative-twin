@@ -386,7 +386,7 @@ def make_sequences(signal, lookback=LSTM_LOOKBACK, forecast=LSTM_FORECAST):
 
 
 def point_adjust(y_true_ts, y_pred_ts):
-    """Hundman 2018 point-adjust: any hit inside a GT segment flags the segment."""
+    """Point-adjust (Xu et al. 2018; Su et al. 2019 on SMAP/MSL): any hit inside a GT segment flags the segment."""
     y_adj = y_pred_ts.copy()
     in_seg, seg_start = False, 0
     for t in range(len(y_true_ts)):

@@ -17,18 +17,21 @@ telemetry benchmark — under a **leak-free, channel-level held-out protocol**.
 > **Follow-up journal article.** The thesis's controllable-fault sensitivity analysis is
 > developed into a journal article, *Detectability of learned spacecraft anomaly
 > detectors: minimum-detectable-fault envelopes by controlled fault injection*
-> (M. Jamshidi, A. Colagrossi; in preparation). Its code, campaign outputs and a scripted
-> audit of every number it quotes are in [`paper/`](paper/). The article corrects several
-> statements made in the thesis — see [Corrections since the thesis](#corrections-since-the-thesis).
+> (M. Jamshidi, A. Colagrossi; in preparation). The analysis of the revised manuscript
+> (October 2026), run under a protocol fixed before its campaign, is in
+> [`paper/v2/`](paper/v2/); the analysis of the first version is kept unchanged in
+> [`paper/`](paper/). Each comes with a scripted audit of every number the article quotes.
+> The article corrects several statements made in the thesis — see
+> [Corrections since the thesis](#corrections-since-the-thesis).
 
 ---
 
 ## What this repository is
 
-Classical model-based FDIR (running-variance / 3σ thresholding) is structurally blind to
+Classical model-based FDIR (running-variance / 3σ thresholding) has difficulty with
 **contextual** anomalies — faults that stay within normal amplitude bounds but change the
 signal's temporal pattern, such as a slow gyro drift. They are not an edge case: **43 of the
-105** labelled anomalies in this benchmark are contextual (the other 62 are point anomalies).
+104** labelled anomalies in this benchmark are contextual (the other 61 are point anomalies).
 Across the 81 unique channels a 3σ amplitude detector reaches a **mean F1 of 0.183 and a median
 of 0.019** — 35 channels score exactly zero — collapsing to **0.052** on contextual channels.
 
@@ -65,7 +68,7 @@ anomaly sequence — so the channel is the only clean unit. The reasoning is wri
 | **GAN fidelity** | TSTR **0.474** on held-out (0.57 point / 0.24 contextual); Fréchet — contextual 0.141, point 0.403; ACF \|Δ\| — contextual 0.026, point 0.015 |
 | **Data-efficiency** | flat (0.474 → 0.465) — cross-channel real labels do not transfer; equivalent-windows claim withdrawn |
 | **Augmentation** | synthetic *substitutes for* cross-channel real (both ≈ 0.47) but does *not* augment it |
-| **Sensitivity (the design contribution)** | F1 surface **0.255 → 0.845** over fault severity α × duration d; latency < 1 → ~30 steps; duration appears to dominate severity — *largely a scoring artefact, see [Corrections](#corrections-since-the-thesis)* |
+| **Sensitivity (the design contribution)** | F1 surface **0.255 → 0.845** over fault severity α × duration d; latency < 1 → ~30 steps; duration appears to dominate severity — *a property of the scoring, not of the detector, see [Corrections](#corrections-since-the-thesis)* |
 | **Showcase channel P-1** (contextual, unseen) | classical 0.011 → nominal-trained k3 LSTM **0.718** (real-data best 0.814) |
 
 Every comparison against real data is tested with a paired Wilcoxon signed-rank test (n = 20).
@@ -330,17 +333,23 @@ article's campaign in [`paper/`](paper/) uses deterministic kernels and re-execu
 
 ## Corrections since the thesis
 
-The journal article in [`paper/`](paper/) re-examined the Phase-4 results with a deterministic
-re-execution, the same trained detector for prediction and observation, and additional
-controls. The following statements, made in the thesis and repeated in the summary and
-slides in `docs/`, do not hold as stated there. The thesis documents are left unchanged.
+The journal article re-examined the Phase-4 results, first with a deterministic
+re-execution and the same trained detector for prediction and observation
+([`paper/`](paper/)), then, in the revised manuscript, under a protocol fixed in advance
+with a channel-eligibility rule, separate calibration data, additive fault injection, a
+causal VAE score and a pre-specified real-fault test ([`paper/v2/`](paper/v2/)). The
+following statements, made in the thesis and repeated in the summary and slides in
+`docs/`, do not hold as stated there. The thesis documents are left unchanged.
 
 | thesis statement | corrected account |
 |---|---|
-| **Fault duration dominates severity** for detectability. | Mostly a scoring effect. Under point-adjust, one flagged step credits a whole fault segment, and false alarms that happen to fall inside a long fault count as detections: at α = 0.10 the chance that a fault is flagged anywhere inside it rises by 0.25 from d = 16 to d = 256, about the same as the chance that a nominal window of that length holds a false alarm. Re-scored point-wise, about half of the duration effect disappears while the severity effect remains, and the probability of flagging a fault within a fixed deadline does not depend on duration at all. |
+| Results averaged over the **20 held-out channels**. | Eight of them cannot support a detectability statement: seven flat lines, on which any injected change is detected, and D-5, whose test data lie outside its training range, so the LSTM alarms on every step. A step of 0.3 nominal standard deviations is flagged within 20 steps 88 % of the time on these eight channels and 23 % on the twelve others, so averages over all 20 overstate detection. The revised article uses the 60 channels of the benchmark that pass a data-quality rule fixed before any detection result. |
+| **Fault duration dominates severity** for detectability. | A property of the scoring, not of the detector. F1 depends on the fraction of faulty steps, which the design makes grow with duration (median 1 % of the stream at d = 16, 17 % at d = 256). For a step at α = 1, F1 changes by +0.31 (point-adjusted) and +0.20 (point-wise) from d = 16 to d = 256 as designed, but by −0.004 and −0.04 when recomputed at a fixed prevalence; noise bursts behave the same way. The probability of detecting a fault within a fixed deadline, at a controlled false-call probability, changes by less than 0.05 from d = 16 to d = 256 for steps, noise bursts and generated faults. Under point-adjust, false alarms that fall inside a long fault also count as detections. |
 | The **latency surface** shows detection slowing with duration. | Mean latency averages only the faults that were flagged and cannot exceed the fault's duration, so it rises with duration whatever the detector does. The article uses the probability of detection within a deadline instead. |
 | The LSTM **reproduces Hundman et al. (2018) to within 0.006** (0.746 vs 0.752). | Not like-for-like: Hundman et al. report F0.5 at corpus level with a dynamic threshold (0.71 SMAP, 0.69 MSL), whereas 0.746 is a mean of per-channel F1 at the best (oracle) threshold per channel. Under the deployable k = 3 rule this implementation gives F1 0.637 (SMAP) and 0.709 (MSL), F0.5 0.595 and 0.662 — agreement in kind only. |
-| The generator's decisive value is as the **controllable fault source** for the sensitivity sheet. | The sheet depends on which fault model is injected, and a generator trained on the real fault record is not a better stimulus for predicting real-fault detection: a simple spike train does at least as well at every AR order tested, and a step does so at the default order only. It under-produces the saturated excursion that makes up 47 % of real point-fault windows. |
+| The generator's decisive value is as the **controllable fault source** for the sensitivity sheet. | The sheet depends on which fault model is injected. On the held-out channels, a generator trained on the real fault record did not predict real-fault detection better than a spike train, and a generator retrained without the 13 training channels that fail the data-quality rule did not predict it better than the thesis generator. In a test fixed in advance on 48 channels not used before, the envelope did not significantly predict which real faults the LSTM detects, except for faults that can be placed on its severity axis without extrapolation. Of the generator's 2,000 real point-fault training windows, 47 % are saturated, but 554 of these 941 come from those 13 channels, most of them with constant data; on the 48 eligible channels the share is 28.5 %. |
+| Classical threshold FDIR is **structurally blind** to contextual anomalies, and learned detectors close the gap: on contextual channels the LSTM reaches F1 0.836 (oracle threshold, point-adjust) against 0.052 for the threshold baseline. | Not established as a detection advantage. At the same false-call probability, the LSTM detects 14 % of the 42 contextual anomalies of the 60 eligible channels within 20 steps of the labelled onset, against 12 % for an amplitude limit check, and 43 % against 26 % when an alarm anywhere inside the anomaly counts; neither difference is established. The F1 comparison mixes the scoring convention and the threshold with detection. |
+| The benchmark has **105 labelled anomalies**, 62 of them point anomalies. | 104 (61 point, 43 contextual): the label file lists channel P-2 twice, with slightly different boundaries. |
 | The surfaces **reproduce to four decimals** (this README, before this update). | See *Reproducing the results* above: the aggregate surface reproduces closely, single channel-cells do not. |
 
 ---

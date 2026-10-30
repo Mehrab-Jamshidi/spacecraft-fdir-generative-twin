@@ -1,0 +1,41 @@
+69c69,73
+< MODELS_ALL = ("step", "ramp", "spike", "noise", "learned")
+---
+> MODELS_ALL = ("step", "ramp", "spike", "noise", "learned", "learned_old")
+> # amendment A8 (notes/protocol_v2_amendments.md): 'learned' is the generator retrained
+> # on the eligible channels, 'learned_old' the thesis generator; both exploratory (set H)
+> POOL_NEW = OUT / "generator" / "gan_v5_eligible_synth_{}.npy"
+> POOL_OLD = REPO / "data" / "synthetic" / "gan_v4_clean_synth_{}.npy"
+161,162c165,167
+<     pools = (np.load(REPO / "data" / "synthetic" / "gan_v4_clean_synth_point.npy").astype(np.float32),
+<              np.load(REPO / "data" / "synthetic" / "gan_v4_clean_synth_contextual.npy").astype(np.float32))
+---
+>     load = lambda p: (np.load(str(p).format("point")).astype(np.float32),  # noqa: E731
+>                       np.load(str(p).format("contextual")).astype(np.float32))
+>     pools = {"learned": load(POOL_NEW), "learned_old": load(POOL_OLD)}
+185,186c190,192
+<         models = ["step", "ramp", "spike", "noise"] + (["learned"] if vset == "H" else [])
+<         pool = learned_pool(lab.loc[chan, "class"], *pools) if vset == "H" else None
+---
+>         models = ["step", "ramp", "spike", "noise"] + (["learned", "learned_old"] if vset == "H" else [])
+>         pool_of = ({m: learned_pool(lab.loc[chan, "class"], *pools[m]) for m in pools}
+>                    if vset == "H" else {})
+230c236,237
+<                 rng = calib_rng(chan_num, model, inj)
+---
+>                 base_model = "learned" if model.startswith("learned") else model
+>                 rng = calib_rng(chan_num, base_model, inj)          # same draws for both pools
+232c239
+<                 gs = [waveform(model, WIN, rng, pool) for _ in range(N_CAL)]
+---
+>                 gs = [waveform(base_model, WIN, rng, pool_of.get(model)) for _ in range(N_CAL)]
+238c245
+<                         apply_fault(x, 0, gs[j], a, inj, model)
+---
+>                         apply_fault(x, 0, gs[j], a, inj, base_model)
+410,411c417,418
+<     f1c = [f1_channel_comparison(recs, chans, "H", "add", "learned"),
+<            f1_channel_comparison(recs, chans, "H", "blend", "learned")]
+---
+>     f1c = [f1_channel_comparison(recs, chans, "H", inj, m)
+>            for inj in ("add", "blend") for m in ("learned", "learned_old")]

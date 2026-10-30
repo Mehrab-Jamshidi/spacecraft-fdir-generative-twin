@@ -48,8 +48,13 @@ We use one-step-ahead prediction (FORECAST=1) because:
 
 EVALUATION
 ----------
-Same point-adjust protocol as vae_point_adjust.py to ensure all methods
-are evaluated on the same basis and compared fairly with Hundman 2018.
+Same point-adjust protocol as vae_point_adjust.py, so that all methods
+are evaluated on the same basis.
+(Correction, October 2026: point-adjust was introduced by Xu et al., WWW 2018,
+and adopted for SMAP/MSL by Su et al., KDD 2019. Hundman et al. 2018 score
+anomalous events, not point-adjusted time steps. The reference values 0.7519 /
+0.6955 used below could not be traced to Hundman et al. 2018 and must not be
+cited as their results.)
 
 WHY LSTM AND NOT TRANSFORMER?
 ------------------------------
@@ -156,7 +161,7 @@ def make_sequences(signal, lookback, forecast):
 
 
 def point_adjust(y_true_ts, y_pred_ts):
-    """Apply point-adjust rule (Hundman 2018): if any timestep in an
+    """Apply the point-adjust rule (Xu et al. 2018): if any timestep in an
     anomaly window is detected, mark the whole window as detected."""
     y_adj = y_pred_ts.copy()
     in_seg, seg_start = False, 0
@@ -457,7 +462,7 @@ print(f"\nBy anomaly type (LSTM best):")
 print(f"  Contextual (n={len(ctx)}): mean F1={ctx.lstm_best_f1.mean():.4f}")
 print(f"  Point      (n={len(pt)}): mean F1={pt.lstm_best_f1.mean():.4f}")
 
-print(f"\nHundman 2018 LSTM (published, point-adjust):")
+print(f"\nThesis reference values (NOT traceable to Hundman et al. 2018; do not cite):")
 print(f"  SMAP=0.7519  MSL=0.6955")
 
 ok.to_csv(RESULTS_CSV, index=False)
@@ -539,15 +544,15 @@ colors = ["#2c7bb6" if "contextual" in str(r.anomaly_class) else "#fdae61"
           for _, r in df_s.iterrows()]
 ax.bar(range(len(df_s)), df_s.lstm_best_f1.values, color=colors, width=0.8)
 ax.axhline(0.7519, color="red",    linestyle="--", linewidth=1.5,
-           label="Hundman SMAP=0.752")
+           label="thesis reference SMAP=0.752 (unverified)")
 ax.axhline(0.6955, color="orange", linestyle="--", linewidth=1.5,
-           label="Hundman MSL=0.696")
+           label="thesis reference MSL=0.696 (unverified)")
 from matplotlib.patches import Patch
 ax.legend(handles=[
     Patch(facecolor="#2c7bb6", label="Contextual"),
     Patch(facecolor="#fdae61", label="Point"),
-    plt.Line2D([0],[0], color="red",    linestyle="--", label="Hundman SMAP=0.752"),
-    plt.Line2D([0],[0], color="orange", linestyle="--", label="Hundman MSL=0.696"),
+    plt.Line2D([0],[0], color="red",    linestyle="--", label="thesis reference SMAP=0.752 (unverified)"),
+    plt.Line2D([0],[0], color="orange", linestyle="--", label="thesis reference MSL=0.696 (unverified)"),
 ], fontsize=8)
 ax.set_title("LSTM F1 per channel (sorted, point-adjust)", fontsize=11)
 ax.set_ylabel("F1"); ax.set_xlabel("Channel rank")
@@ -556,14 +561,14 @@ ax.set_ylim(0, 1.05); ax.grid(True, alpha=0.3)
 ax = axes[1]
 ctx_m = ok[ok.anomaly_class.str.contains("contextual", na=False)].lstm_best_f1.mean()
 pt_m  = ok[~ok.anomaly_class.str.contains("contextual", na=False)].lstm_best_f1.mean()
-cats  = ["LSTM\n(Contextual)", "LSTM\n(Point)", "Hundman\n(SMAP)", "Hundman\n(MSL)"]
+cats  = ["LSTM\n(Contextual)", "LSTM\n(Point)", "thesis ref.\n(SMAP)", "thesis ref.\n(MSL)"]
 vals  = [ctx_m, pt_m, 0.7519, 0.6955]
 cols  = ["#2c7bb6", "#fdae61", "#d73027", "#d73027"]
 bars  = ax.bar(cats, vals, color=cols, width=0.5, alpha=0.85)
 for bar, val in zip(bars, vals):
     ax.text(bar.get_x()+bar.get_width()/2, bar.get_height()+0.01,
             f"{val:.3f}", ha="center", fontsize=11, fontweight="bold")
-ax.set_title("LSTM mean F1 by anomaly type vs Hundman 2018", fontsize=11)
+ax.set_title("LSTM mean F1 by anomaly type vs unverified thesis reference values", fontsize=11)
 ax.set_ylabel("Mean F1"); ax.set_ylim(0, 1.05); ax.grid(True, alpha=0.3)
 
 plt.tight_layout()

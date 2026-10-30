@@ -1,2 +1,6 @@
 # Shell scripts must keep LF endings or bash fails on Windows checkouts.
 *.sh text eol=lf
+# The protocol and the validation code are published with SHA-256 hashes: store and
+# check out their exact bytes (no line-ending conversion), or the hashes do not verify.
+paper/v2/protocol/* -text
+paper/v2/analysis/*.py -text

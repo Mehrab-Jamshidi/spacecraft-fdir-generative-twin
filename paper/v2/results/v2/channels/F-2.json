@@ -1,0 +1,86 @@
+{
+ "chan_id": "F-2",
+ "label_row": 37,
+ "heldout": false,
+ "cls": "point",
+ "label_class": "[point]",
+ "spacecraft": "SMAP",
+ "n_train": 2861,
+ "n_test": 8626,
+ "n_clean": 5669,
+ "train_unique": 2857,
+ "clean_unique": 5646,
+ "outside_train_range": 0.21626389133886048,
+ "eligible": true,
+ "reasons": "",
+ "lstm": {
+  "epochs_run": 65,
+  "best_epoch": 45,
+  "best_es_loss": 0.5411989688873291,
+  "n_fit": 1939,
+  "n_es": 286,
+  "es_mse": 0.5411989688873291,
+  "es_var": 1.0647789239883423,
+  "es_persistence_mse": 1.6228368282318115
+ },
+ "vae": {
+  "epochs_run": 38,
+  "best_epoch": 18,
+  "best_es_loss": 1.0792226791381836,
+  "n_fit": 122,
+  "n_es": 286,
+  "es_recon_mse": 1.0716618299484253,
+  "es_mse_zero": 1.063645525261655,
+  "es_mse_window_mean": 1.039535628409341,
+  "kl_per_dim": [
+   0.00513,
+   0.00355,
+   0.00653,
+   0.00455,
+   0.00248,
+   0.0038,
+   0.00282,
+   0.00136
+  ],
+  "active_dims": 0
+ },
+ "vae_elbo": {
+  "epochs_run": 31,
+  "best_epoch": 11,
+  "best_es_loss": 34.424102783203125,
+  "es_recon_mse": 1.0719612836837769,
+  "es_mse_zero": 1.063645525261655,
+  "es_mse_window_mean": 1.039535628409341,
+  "kl_per_dim": [
+   0.00702,
+   0.00548,
+   0.01096,
+   0.00743,
+   0.00379,
+   0.00989,
+   0.0065,
+   0.0018
+  ],
+  "active_dims": 1
+ },
+ "learned_pools": {
+  "learned": "gan_v5_eligible_synth_{}.npy",
+  "learned_old": "gan_v4_clean_synth_{}.npy"
+ },
+ "amp_columns": [
+  "peak20",
+  "peak",
+  "rms",
+  "first",
+  "step_into_fault"
+ ],
+ "infeasible": [],
+ "n_faults": 8400,
+ "max_rel_dev_outside_region": {
+  "lstm": 5.58013795171064e-08,
+  "vaec": 0.0,
+  "vaee": 0.0
+ },
+ "train_seconds": 14.0,
+ "total_seconds": 104.3
+}
