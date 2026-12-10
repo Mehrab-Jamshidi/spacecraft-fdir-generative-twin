@@ -1,10 +1,10 @@
 # Journal article — code and data (first version, September 2026)
 
 > **This folder documents the first version of the article's analysis and is kept
-> unchanged as a record.** The revised manuscript (October 2026) rests on the analysis in
-> [`v2/`](v2/), run under a protocol fixed before its campaign; see
-> [`v2/README.md`](v2/README.md) for what changed and why. Numbers quoted below are those
-> of the first version.
+> unchanged as a record.** The current manuscript rests on the analysis in [`v2/`](v2/):
+> the campaign of October 2026, run under a protocol fixed before it, and the analyses
+> added for the third version in November 2026; see [`v2/README.md`](v2/README.md) for
+> what changed and why. Numbers quoted below are those of the first version.
 
 This folder holds everything needed to reproduce the results of the first version of the
 journal article that develops this thesis:

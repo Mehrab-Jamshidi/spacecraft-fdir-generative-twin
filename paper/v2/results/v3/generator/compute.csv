@@ -1,0 +1,5 @@
+model,cls,n_real,train_steps,train_seconds,n_sampled,sample_seconds,params,device
+DDPM,point,1356,15000,961.6,2000,87.78,1409345,NVIDIA GeForce RTX 3050 Ti Laptop GPU
+WGAN-GP,point,1356,3000,529.9,2000,0.015,184865,NVIDIA GeForce RTX 3050 Ti Laptop GPU
+DDPM,contextual,791,15000,933.8,2000,85.79,1409345,NVIDIA GeForce RTX 3050 Ti Laptop GPU
+WGAN-GP,contextual,791,3000,528.7,2000,0.019,184865,NVIDIA GeForce RTX 3050 Ti Laptop GPU

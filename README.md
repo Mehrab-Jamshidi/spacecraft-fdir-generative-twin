@@ -15,14 +15,16 @@ telemetry benchmark — under a **leak-free, channel-level held-out protocol**.
 > 📄 One-page summary: [`docs/Mehrab_Jamshidi_Thesis_OnePager.pdf`](docs/Mehrab_Jamshidi_Thesis_OnePager.pdf)
 
 > **Follow-up journal article.** The thesis's controllable-fault sensitivity analysis is
-> developed into a journal article, *Detectability of learned spacecraft anomaly
-> detectors: minimum-detectable-fault envelopes by controlled fault injection*
-> (M. Jamshidi, A. Colagrossi; in preparation). The analysis of the revised manuscript
-> (October 2026), run under a protocol fixed before its campaign, is in
-> [`paper/v2/`](paper/v2/); the analysis of the first version is kept unchanged in
-> [`paper/`](paper/). Each comes with a scripted audit of every number the article quotes.
-> The article corrects several statements made in the thesis — see
-> [Corrections since the thesis](#corrections-since-the-thesis).
+> developed into a journal article, *Generating and validating synthetic fault datasets
+> for AI-based spacecraft fault detection* (M. Jamshidi, A. Colagrossi; in preparation;
+> working title). Its analysis is in [`paper/v2/`](paper/v2/): the campaign of October
+> 2026, run under a protocol fixed before it, and the analyses added for the third version
+> in November 2026, including a diffusion-model fault generator compared with the GAN and
+> a train-on-synthetic, test-on-real experiment. The analysis of the first version is kept
+> unchanged in [`paper/`](paper/). Each comes with a scripted audit of every number the
+> article quotes, and each manuscript version has a fixed tag (`v2.0-paper-revision`,
+> `v3.0-paper-revision`). The article corrects several statements made in the thesis —
+> see [Corrections since the thesis](#corrections-since-the-thesis).
 
 ---
 
@@ -121,8 +123,14 @@ detector — no real fault labels required.
 ├── AI_use_declaration.md
 ├── LICENSE
 ├── paper/                                      # the follow-up journal article — see paper/README.md
-│   ├── analysis/                               # campaign, analyses, figures, claims audit
-│   └── results/                                # campaign outputs and every derived result
+│   ├── analysis/                               # first version: campaign, analyses, claims audit
+│   ├── results/                                # first version: campaign outputs and derived results
+│   └── v2/                                     # current manuscript — see paper/v2/README.md
+│       ├── analysis/                           # October campaign (v2_*) and third-version analyses (v3_*)
+│       ├── results/                            # results/v2 (campaign, generators), results/v3 (DDPM, new analyses)
+│       ├── tables/                             # the manuscript's tables, generated
+│       ├── figures/                            # the manuscript's figures, generated
+│       └── protocol/                           # analysis protocol, amendments, hashes
 ├── docs/
 │   ├── Mehrab_Jamshidi_thesis.pdf              # the full thesis
 │   ├── Mehrab_Jamshidi_thesis_defence_slides.pdf  # defence presentation
@@ -347,7 +355,7 @@ following statements, made in the thesis and repeated in the summary and slides 
 | **Fault duration dominates severity** for detectability. | A property of the scoring, not of the detector. F1 depends on the fraction of faulty steps, which the design makes grow with duration (median 1 % of the stream at d = 16, 17 % at d = 256). For a step at α = 1, F1 changes by +0.31 (point-adjusted) and +0.20 (point-wise) from d = 16 to d = 256 as designed, but by −0.004 and −0.04 when recomputed at a fixed prevalence; noise bursts behave the same way. The probability of detecting a fault within a fixed deadline, at a controlled false-call probability, changes by less than 0.05 from d = 16 to d = 256 for steps, noise bursts and generated faults. Under point-adjust, false alarms that fall inside a long fault also count as detections. |
 | The **latency surface** shows detection slowing with duration. | Mean latency averages only the faults that were flagged and cannot exceed the fault's duration, so it rises with duration whatever the detector does. The article uses the probability of detection within a deadline instead. |
 | The LSTM **reproduces Hundman et al. (2018) to within 0.006** (0.746 vs 0.752). | Not like-for-like: Hundman et al. report F0.5 at corpus level with a dynamic threshold (0.71 SMAP, 0.69 MSL), whereas 0.746 is a mean of per-channel F1 at the best (oracle) threshold per channel. Under the deployable k = 3 rule this implementation gives F1 0.637 (SMAP) and 0.709 (MSL), F0.5 0.595 and 0.662 — agreement in kind only. |
-| The generator's decisive value is as the **controllable fault source** for the sensitivity sheet. | The sheet depends on which fault model is injected. On the held-out channels, a generator trained on the real fault record did not predict real-fault detection better than a spike train, and a generator retrained without the 13 training channels that fail the data-quality rule did not predict it better than the thesis generator. In a test fixed in advance on 48 channels not used before, the envelope did not significantly predict which real faults the LSTM detects, except for faults that can be placed on its severity axis without extrapolation. Of the generator's 2,000 real point-fault training windows, 47 % are saturated, but 554 of these 941 come from those 13 channels, most of them with constant data; on the 48 eligible channels the share is 28.5 %. |
+| The generator's decisive value is as the **controllable fault source** for the sensitivity sheet. | The sheet depends on which fault model is injected. On the held-out channels, a generator trained on the real fault record did not predict real-fault detection better than a spike train, and a generator retrained without the 13 training channels that fail the data-quality rule did not predict it better than the thesis generator. In a test fixed in advance on 48 channels not used before, the envelope did not significantly predict which real faults the LSTM detects; the one positive subset, the 14 faults that can be placed on its severity axis without extrapolation, rests on three detections, and the faults' amplitude alone separates them as well. A denoising diffusion model trained on the same windows reproduces them far more closely than the GAN, but neither covers unseen anomalies well. Of the generator's 2,000 real point-fault training windows, 47 % are saturated, but 554 of these 941 come from those 13 channels, most of them with constant data; on the 48 eligible channels the share is 28.5 %. |
 | Classical threshold FDIR is **structurally blind** to contextual anomalies, and learned detectors close the gap: on contextual channels the LSTM reaches F1 0.836 (oracle threshold, point-adjust) against 0.052 for the threshold baseline. | Not established as a detection advantage. At the same false-call probability, the LSTM detects 14 % of the 42 contextual anomalies of the 60 eligible channels within 20 steps of the labelled onset, against 12 % for an amplitude limit check, and 43 % against 26 % when an alarm anywhere inside the anomaly counts; neither difference is established. The F1 comparison mixes the scoring convention and the threshold with detection. |
 | The benchmark has **105 labelled anomalies**, 62 of them point anomalies. | 104 (61 point, 43 contextual): the label file lists channel P-2 twice, with slightly different boundaries. |
 | The surfaces **reproduce to four decimals** (this README, before this update). | See *Reproducing the results* above: the aggregate surface reproduces closely, single channel-cells do not. |
@@ -356,10 +364,17 @@ following statements, made in the thesis and repeated in the summary and slides 
 
 ## AI-use disclosure
 
-Large-language-model assistants (ChatGPT, Claude) were used as an aid for writing, coding, and
-sanity-checking, disclosed in full in [`AI_use_declaration.md`](AI_use_declaration.md). All
-research objectives, experimental design, execution, and scientific conclusions are the
-author's own, and all reported numbers were verified against the underlying data.
+Large-language-model assistants were used as an aid, disclosed in full in
+[`AI_use_declaration.md`](AI_use_declaration.md). For the thesis (ChatGPT, Claude), they
+supported writing, coding and sanity-checking; the research objectives, experimental
+design, execution and scientific conclusions are the author's own. For the journal article
+(Claude, Anthropic), as the article's own declaration states, the assistant was used under
+the authors' direction to write, run and debug the analysis code, to check the analyses
+and suggest alternative procedures, which the authors examined before deciding whether to
+adopt them, to verify the references, and to draft and edit the text. The research
+question, the methodological decisions, the interpretation and the conclusions are the
+authors', and every number the article reports is checked against the result files by the
+scripted audits in `paper/`.
 
 ## Citation
 

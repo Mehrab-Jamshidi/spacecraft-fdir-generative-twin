@@ -14,6 +14,49 @@ import pandas as pd
 
 from v2_common import OUT, RAW, load_channel
 
+# Two registered quantities are computed from the campaign's raw per-channel outputs
+# (results/v2/raw/, about 1 GB, not committed). Where those outputs are present the
+# registry recomputes them and writes the few values it needs to these two files, which
+# are committed, so that the audit also runs in the public repository without them.
+DERIVED_Q99 = OUT / "clean_stream_q99.csv"
+DERIVED_ONSET = OUT / "onset_amplitude_setH.csv"
+
+
+def _have_raw(chans):
+    return all((RAW / f"{c}.npz").exists() for c in chans)
+
+
+def clean_stream_q99(chans):
+    """Per channel, the 99th percentile of |x[t+1] - x[t]| on the clean stream."""
+    if _have_raw(chans):
+        q = {}
+        for chan in chans:
+            _, test = load_channel(chan)
+            a0, b0 = (int(v) for v in np.load(RAW / f"{chan}.npz")["clean_bounds"])
+            q[chan] = np.percentile(np.abs(np.diff(test[a0:b0].astype(np.float64))), 99)
+        pd.DataFrame({"chan_id": list(q), "q99": list(q.values())}).to_csv(DERIVED_Q99, index=False)
+        return pd.Series(q)
+    return pd.read_csv(DERIVED_Q99).set_index("chan_id").q99.reindex(chans)
+
+
+def onset_amplitude_medians(chans):
+    """Per channel, the median realised amplitude in the first 21 steps (peak |injected -
+    clean|) of the additive 64-step faults at alpha = 1, for the learned model (code 4)
+    and the step (code 0); returned as {code: [one median per channel]}."""
+    if _have_raw(chans):
+        rows = []
+        for chan in chans:
+            z = np.load(RAW / f"{chan}.npz")
+            meta, amp = z["meta"], z["amp"]
+            for code in (4, 0):
+                s_ = (meta[:, 0] == 0) & (meta[:, 1] == code) & (meta[:, 2] == 4) & (meta[:, 3] == 64)
+                rows.append(dict(chan_id=chan, model_code=code, median_amplitude=float(np.median(amp[s_, 0]))))
+        d = pd.DataFrame(rows)
+        d.to_csv(DERIVED_ONSET, index=False)
+    else:
+        d = pd.read_csv(DERIVED_ONSET)
+    return {code: d[d.model_code == code].median_amplitude.tolist() for code in (4, 0)}
+
 
 def load():
     R = {}
@@ -171,12 +214,7 @@ def fill(reg):
     reg("0.17", med[("add", "ramp")], "additive ramp onset step")
     reg("0.30", med[("add", "spike")], "additive spike onset step")
     reg("0.05", med[("add", "learned")], "additive learned onset step")
-    q99 = {}
-    for chan in sorted(elig):
-        _, test = load_channel(chan)
-        a0, b0 = (int(v) for v in np.load(RAW / f"{chan}.npz")["clean_bounds"])
-        q99[chan] = np.percentile(np.abs(np.diff(test[a0:b0].astype(np.float64))), 99)
-    q99 = pd.Series(q99)
+    q99 = clean_stream_q99(sorted(elig))
     for inj, m, tok in (("blend", "ramp", "40%"), ("blend", "spike", "45%"), ("blend", "learned", "58%"),
                         ("add", "ramp", "23%"), ("add", "spike", "28%"), ("add", "learned", "8%")):
         x = s[(s.inj == inj) & (s.model == m)].groupby("chan_id").amp_step_into_fault_mean.mean()
@@ -295,13 +333,7 @@ def fill(reg):
     # ---------------------------------------------------------------- 6.3 generated faults
     # realised amplitude in the first 21 steps (peak |injected - clean|), alpha = 1,
     # d = 64, additive; median over channels of each channel's median
-    med = {4: [], 0: []}
-    for chan in sorted(H):
-        z = np.load(RAW / f"{chan}.npz")
-        meta, amp = z["meta"], z["amp"]
-        for code in med:
-            s_ = (meta[:, 0] == 0) & (meta[:, 1] == code) & (meta[:, 2] == 4) & (meta[:, 3] == 64)
-            med[code].append(float(np.median(amp[s_, 0])))
+    med = onset_amplitude_medians(sorted(H))
     reg("0.8", np.median(med[4]), "retrained generator, realised amplitude near onset")
     reg("3", np.median(med[0]), "[int] step, realised amplitude near onset")
 
