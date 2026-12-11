@@ -367,13 +367,11 @@ following statements, made in the thesis and repeated in the summary and slides 
 Large-language-model assistants were used as an aid, disclosed in full in
 [`AI_use_declaration.md`](AI_use_declaration.md). For the thesis (ChatGPT, Claude), they
 supported writing, coding and sanity-checking; the research objectives, experimental
-design, execution and scientific conclusions are the author's own. For the journal article
-(Claude, Anthropic), as the article's own declaration states, the assistant was used under
-the authors' direction to write, run and debug the analysis code, to check the analyses
-and suggest alternative procedures, which the authors examined before deciding whether to
-adopt them, to verify the references, and to draft and edit the text. The research
-question, the methodological decisions, the interpretation and the conclusions are the
-authors', and every number the article reports is checked against the result files by the
+design, execution and scientific conclusions are the author's own. For the journal article,
+as its own declaration states, the first author used the AI assistant Claude (Anthropic) to
+write and debug the code, to support the analysis, to check the references, and to draft
+and edit the text; the authors reviewed and edited the content as needed and take full
+responsibility for it, and every number the article reports is checked against the result files by the
 scripted audits in `paper/`.
 
 ## Citation

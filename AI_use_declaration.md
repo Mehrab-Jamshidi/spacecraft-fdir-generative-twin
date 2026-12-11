@@ -40,13 +40,11 @@ and for any errors it may contain.
 ---
 
 **Journal article (`paper/`).** The article carries its own declaration, reproduced here
-for the code in `paper/`: the research question is the authors' own, as are all
-methodological decisions, the interpretation of the results and the conclusions. During
-the preparation of the article the first author used the AI assistant Claude (Anthropic)
-under the authors' direction to write, run and debug the analysis code, including the
-diffusion-model generator and the analyses added for the third version; to check the
-analyses for errors and suggest alternative procedures, each of which the authors examined
-before deciding whether to adopt it; to verify the references; and to draft and edit the
-text. Every reported number is verified against the underlying result files by the
+for the code in `paper/`: during the preparation of the article the first author used the
+AI assistant Claude (Anthropic) to write and debug the code, including the diffusion-model
+generator and the analyses added for the third version, to support the analysis, to check
+the references, and to draft and edit the text. After using this tool, the authors
+reviewed and edited the content as needed and take full responsibility for the content of
+the publication. Every reported number is verified against the underlying result files by the
 scripted audits (`paper/analysis/wp12_claims_audit.py` for the first version,
 `paper/v2/analysis/v2_claims_audit.py` and `v3_claims_audit.py` for the current one).
