@@ -79,7 +79,9 @@ def fig_echo():
     axs[0].axhline(0, color=F.INK, lw=0.5)
     axs[0].set_ylabel("excess alarm probability\n(faulted minus clean)")
     axs[0].set_title("(a) eligible channels")
-    axs[1].legend(loc="lower left", fontsize=6.3)
+    # compact legend: its text must end well before the drop of the curves at lag 63
+    axs[1].legend(loc="lower left", fontsize=5.6, handlelength=1.2, handletextpad=0.4,
+                  borderaxespad=0.3, frameon=False)
     axs[1].set_ylabel(r"mean $|s_{\mathrm{inj}}-s_{\mathrm{clean}}|$ / q99")
     axs[1].set_title("(b) score change, same steps")
     axs[1].set_ylim(1e-7, 3)
@@ -180,8 +182,8 @@ def fig_validation():
         r = rel[(rel.model == "spike") & (rel.subset == "I_all") & (rel.placement == stat) & (rel.n > 0)]
         ax.scatter(r.mean_predicted, r.observed_rate, s=8 + 3 * r.n, color=colr, alpha=0.7, zorder=3, label=lab)
         ax.plot(r.mean_predicted, r.observed_rate, color=colr, lw=0.8)
-    ax.axhline(y.mean(), color=F.INK, lw=0.7, ls="--")
-    ax.text(0.02, y.mean() + 0.02, "observed rate", fontsize=6.5, color=F.INK)
+    # the observed rate is named in the legend: a label on the plot would cross the lines
+    ax.axhline(y.mean(), color=F.INK, lw=0.7, ls="--", label="observed rate")
     ax.plot([0, 1], [0, 1], ":", color=F.GREY)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
