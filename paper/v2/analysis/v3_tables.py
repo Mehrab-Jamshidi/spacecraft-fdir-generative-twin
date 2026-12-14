@@ -50,6 +50,24 @@ def paired_postfault_row():
     return rf"    post-fault alarms per fault (step, $\alphasev = 1$), paired with the clean stream & {cells} \\"
 
 
+def grade_a_exact(t):
+    """Grade-A subset (14 anomalies, 3 detections): its H1 p-value is the exact
+    permutation p (v3_validation_checks.py), Holm-adjusted within the subset's family
+    {H1, H2}, instead of the channel bootstrap, which is unreliable with three
+    detections. Marked with an asterisk, explained in the table's footnote."""
+    v = pd.read_csv(OUT3 / "validation_checks.csv")
+    ga = v[(v.model == "spike") & (v.subset == "I_gradeA_both") & (v.placement == "pred")].iloc[0]
+    assert ga.p_method == "exact", ga.p_method
+    lines = t.splitlines()
+    k = [i for i, l in enumerate(lines) if l.strip().startswith("spike, grade A &")]
+    assert len(k) == 1
+    cells = lines[k[0]].rstrip().removesuffix(r"\\").split("&")
+    assert cells[-2].strip() == "$<0.001$", cells[-2]          # the bootstrap value replaced
+    cells[-2] = f" ${min(1.0, 2 * ga.p_perm):.3f}^{{\\ast}}$ "  # Holm over {H1, H2}: smaller p x 2
+    lines[k[0]] = "&".join(cells) + r"\\"
+    return "\n".join(lines) + "\n"
+
+
 def relabel():
     for src, subs in RELABEL.items():
         t = (TAB / src).read_text(encoding="utf-8")
@@ -62,6 +80,8 @@ def relabel():
             assert len(k) == 1
             lines[k[0]] = paired_postfault_row()
             t = "\n".join(lines) + "\n"
+        if src == "tab_validation.tex":
+            t = grade_a_exact(t)
         assert "thesis" not in t and "retrained" not in t and "earlier" not in t, src
         write(src.replace("tab_", "tab3_"), t)
 
@@ -91,6 +111,14 @@ def contours():
 def generators():
     g = pd.read_csv(OUT3 / "generator_compare.csv")
     t = pd.read_csv(OUT3 / "tstr_summary.csv").set_index("source")
+    # within-channel AUC of the same classifiers (v3_tstr_controls.py)
+    wc = pd.read_csv(OUT3 / "tstr_controls.csv")
+    wc = wc[wc.metric == "within-channel AUC"].set_index("source")
+
+    def within(src):
+        r = wc.loc[src]
+        return f"${r.value:.2f}$ [{r.lo95:.2f}, {r.hi95:.2f}]"
+
     comp = pd.read_csv(OUT3 / "generator" / "compute.csv")
     order = [("WGAN-GP uncurated", "WGAN-GP, uncurated", "WGAN-GP uncurated"),
              ("WGAN-GP curated", "WGAN-GP, curated", "WGAN-GP curated"),
@@ -116,11 +144,13 @@ def generators():
         tr = t.loc[tsrc] if tsrc in t.index else None
         cost = (f"${cc.train_seconds.sum() / 60:.0f}$ & ${1000 * cc.sample_seconds.sum() / cc.n_sampled.sum():.2g}$ & "
                 f"${cc.params.iloc[0] / 1e6:.2f}$") if label != "WGAN-GP, uncurated" else "--- & --- & ---"
-        rows.append(f"    {label} & {cost} & ${tr.auc_seed_mean:.2f}$ [{tr.lo95:.2f}, {tr.hi95:.2f}] \\\\")
+        rows.append(f"    {label} & {cost} & ${tr.auc_seed_mean:.2f}$ [{tr.lo95:.2f}, {tr.hi95:.2f}] & "
+                    f"{within(tsrc)} \\\\")
     for src, label in (("parametric", "parametric faults"), ("real", "real anomalies (set I)"),
                        ("real + WGAN-GP curated", "real + WGAN-GP, curated"), ("real + DDPM", "real + DDPM")):
         tr = t.loc[src]
-        rows.append(f"    {label} & --- & --- & --- & ${tr.auc_seed_mean:.2f}$ [{tr.lo95:.2f}, {tr.hi95:.2f}] \\\\")
+        rows.append(f"    {label} & --- & --- & --- & ${tr.auc_seed_mean:.2f}$ [{tr.lo95:.2f}, {tr.hi95:.2f}] & "
+                    f"{within(src)} \\\\")
     write("tab3_generators_use.tex", "\n".join(rows) + "\n")
 
 

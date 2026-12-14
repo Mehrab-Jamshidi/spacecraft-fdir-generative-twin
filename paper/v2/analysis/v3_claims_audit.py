@@ -52,8 +52,9 @@ ALLOW = {
     "0.059", "1.0", "0.50",
     # splits and confidence levels as percentages
     "70%", "10%", "20%", "95%", "90%", "50%", "5%",
-    # software versions, dropout, layout (table and column widths in cm)
-    "3.12", "2.5", "12.1", "0.0", "1.15", "10.8", "4.6", "6.0",
+    # software versions, dropout, layout (table and column widths in cm); the version
+    # of the AI models named in the AI-use statement (Claude Opus 5.5, Haiku 5.5)
+    "3.12", "2.5", "12.1", "0.0", "1.15", "10.8", "4.6", "6.0", "5.5",
     # p-value bound; per-step quantile 0.99 of the threshold definition; a severity of
     # 0.1 expressed in nominal standard deviations (3 x 0.1)
     "0.001", "0.99", "0.3",

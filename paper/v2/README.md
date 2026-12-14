@@ -1,15 +1,17 @@
 # Analysis of the journal manuscript
 
-This folder holds the analysis of the current manuscript, *Generating and validating
-synthetic fault datasets for AI-based spacecraft fault detection* (M. Jamshidi,
-A. Colagrossi; in preparation; working title). It has two layers, run in this order:
+This folder holds the analysis of the article *Generating and Validating Synthetic
+Fault Datasets for AI-Based Spacecraft Fault Detection* (M. Jamshidi, A. Colagrossi;
+submitted to *Aerospace*, MDPI, December 2026). It has two layers, run in this order:
 
 - **the October 2026 campaign and analysis** (`v2_*` scripts, under the protocol in
   `protocol/`), described in the second part of this file;
 - **the analyses added for the third version** (November 2026, `v3_*` scripts),
-  described first.
+  described first, with the controls of the training experiment added for the
+  submitted version (December 2026).
 
-The first version's analysis in `../analysis/` is kept unchanged as a record. Fixed
+**The version submitted to *Aerospace* is release `v4.0-aerospace-submission`.** The
+first version's analysis in `../analysis/` is kept unchanged as a record. Earlier fixed
 snapshots: tag `v2.0-paper-revision` (October version) and `v3.0-paper-revision` (third
 version).
 
@@ -28,10 +30,11 @@ adds the analyses below. Their outputs are in `results/v3/`, the tables they wri
 | Thresholds set on separate nominal data (the same quantile rule on the calibration block, and on the other unlabelled steps of the test split) | `v3_threshold_cal.py` | The channel-mean envelope barely moves (a step is detected with probability 0.9 at α = 0.95, against 0.93 to 0.94 with the reference threshold, on the same 50 channels), but the false-call probability is no longer controlled channel by channel: median 0.034, above 0.05 on 40 % of 53 channels. |
 | Post-fault alarms compared with the clean stream at the same time steps | `v3_echo_paired.py`, `v3_echo_setH.py`, `v3_echo_lookback_paired.py` | No score changes once a fault has left the detector's input window (lag 63 for the LSTM, 62 for the VAE), on every channel. The long tails on constant channels are floating-point threshold flips. Alarm duration depends on the fault and the threshold and is not a memory length. |
 | Limits set by the fault construction; contours on one channel population | `v3_construction_limits.py`, `v3_contours.py` | A spike train caps detection within 20 steps at 0.76 to 0.89 for faults of 32 steps or more, whatever the detector. On the 54 channels that hold every duration, the LSTM detects a step at α 0.93 to 0.95 (about 2.8 nominal standard deviations) within 20 steps with probability 0.9; the pointwise 95 % lower bound needs α 1.10 to 1.17. |
-| Real-fault validation checks | `v3_validation_checks.py` | Exact permutation tests (grade-A subset: p = 0.005, 0.011 after Holm's correction, three detections), predicted against observed detection, a base-rate predictor and an amplitude-only baseline (AUC 0.86 against 0.60 for the envelope). |
+| Real-fault validation checks | `v3_validation_checks.py` | Exact permutation tests (grade-A subset: p = 0.005, 0.011 after Holm's correction, three detections; this exact value replaces the unreliable bootstrap value in the article's validation table), predicted against observed detection, a base-rate predictor and an amplitude-only baseline (AUC 0.86 against 0.60 for the envelope). |
 | A diffusion-model fault generator | `v3_ddpm.py` | Standard DDPM (cosine schedule, 1,000 steps, one-dimensional U-Net, EMA weights) trained on the same 1,356 point and 791 contextual windows as the curated GAN, with the same exposure to real data. Weights and 2,000 windows per class in `results/v3/generator/`. |
 | Generators compared | `v3_generator_compare.py` | Fréchet distance to the training windows 0.04 (DDPM) against 0.62 (curated GAN) for point windows, recall 0.96 against 0.38, but lower precision for point windows (0.60 against 0.78), 32 % near copies of the smaller contextual set, and about 5,000 times the sampling cost. Neither covers unseen anomalies well. |
-| Synthetic faults as training data | `v3_tstr.py` | A window classifier trained on DDPM windows detects the real anomalies of the held-out channels as well as one trained on real anomalies (AUC 0.82 for both); curated GAN 0.75, uncurated GAN 0.68, hand-specified faults 0.71. Intervals: 10,000 channel-bootstrap resamples (`--resummarise` recomputes them from the stored scores). |
+| Synthetic faults as training data | `v3_tstr.py` | In this experiment, a window classifier trained on DDPM windows performed comparably to one trained on real anomalies on the real anomalies of the held-out channels (AUC 0.82 for both, paired difference −0.001, −0.031 to 0.018; no equivalence margin was set, so this is not a test of equivalence); curated GAN 0.75, uncurated GAN 0.68, hand-specified faults 0.71. Intervals: 10,000 channel-bootstrap resamples (`--resummarise` recomputes them from the stored scores). |
+| Controls of the training experiment (submitted version) | `v3_tstr_controls.py` | Retrains the same classifiers (their scores match the stored ones to within 3·10⁻⁴) to check that they do not separate the classes by differences unrelated to faults. Over pairs of windows from the same test channel the AUC is 0.85 for real and for DDPM windows (difference 0.001, −0.010 to 0.013); no classifier separates nominal windows of the test split from those of the training split (AUC 0.45 to 0.52, every interval containing 0.5); hand-specified faults reach 0.83 within channels against 0.71 over all pairs. `--stored` recomputes the summaries from `results/v3/tstr_control_scores.npz`. |
 | Tables, figures and the audit | `v3_tables.py`, `v3_paper_figures.py`, `v3_claims_registry.py`, `v3_claims_audit.py` | Rebuild the third version's tables and figures and recompute every number it quotes (274 registered numbers). |
 
 Statements of the October version that the third version revises: the LSTM's contour is
@@ -40,6 +43,26 @@ deviations, lower bound α 1.10 to 1.17 rather than 1.1 to 1.4); post-fault alar
 bounded by the input window and are not read as the detector's memory; and the grade-A
 subset (AUC 0.97) rests on three detections, with the anomalies' amplitude alone
 separating the same faults, so it is not taken as support for the envelope.
+
+### What is released with the submitted version
+
+| what | where |
+|---|---|
+| Diffusion fault generator (DDPM): code | `analysis/v3_ddpm.py` |
+| DDPM trained weights (EMA, one model per anomaly class) | `results/v3/generator/ddpm_point_ema.pt`, `ddpm_contextual_ema.pt` |
+| WGAN-GP generator: code | `analysis/v2_generator.py` (the thesis generator: `../../src/phase3_gan/`) |
+| WGAN-GP trained weights: curated (the article's learned fault model), retrained on all 61 channels, thesis (uncurated) | `results/v2/generator/gan_v5_eligible_*.pt`, `gan_v5_all_*.pt`; `../../models/gan_v4_clean_*.pt` |
+| Generated fault datasets: 2,000 windows per class from each generator, shape (2000, 64), clipped at ±3 nominal standard deviations and divided by 3 | `results/v3/generator/ddpm_synth_*.npy`, `results/v2/generator/gan_v5_*_synth_*.npy`, `../../data/synthetic/gan_v4_clean_synth_*.npy` |
+| Hand-specified fault models and the injection campaign | `analysis/v2_common.py` (waveforms, injection), `analysis/v2_campaign.py` |
+| Channel partition, eligibility and per-channel training diagnostics | `../../data/clean_split_assignment.csv`, `results/v2/channels.csv`, `results/v2/channels/` |
+| Results behind every table and figure | `results/v2/`, `results/v3/`; tables in `tables/`, figures in `figures/` |
+| Analysis protocol and code freeze | `protocol/` |
+
+The NASA SMAP/MSL telemetry itself is not redistributed (see `../../data/README.md` for
+where to obtain it). The detectors (one LSTM and two VAEs per channel) are retrained
+deterministically by `v2_campaign.py` (fixed seeds, deterministic GPU kernels) and their
+weights are not stored; the campaign's raw per-channel scores (about 1 GB) are
+regenerated by the same script.
 
 ### Reproducing the third version
 

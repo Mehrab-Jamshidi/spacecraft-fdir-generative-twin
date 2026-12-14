@@ -41,9 +41,11 @@ and for any errors it may contain.
 
 **Journal article (`paper/`).** The article carries its own declaration, reproduced here
 for the code in `paper/`: during the preparation of the article the first author used the
-AI assistant Claude (Anthropic) to write and debug the code, including the diffusion-model
-generator and the analyses added for the third version, to support the analysis, to check
-the references, and to draft and edit the text. After using this tool, the authors
+AI assistant Claude (Anthropic; models Claude Opus 5.5 and Claude Haiku 5.5, through the
+Claude Code application) to write and debug the code, including the diffusion-model
+generator, the analyses added for the third version and the controls of the training
+experiment, to support the analysis, to check the references, and to draft and edit the
+text. The prompts were the first author's instructions in interactive working sessions. After using this tool, the authors
 reviewed and edited the content as needed and take full responsibility for the content of
 the publication. Every reported number is verified against the underlying result files by the
 scripted audits (`paper/analysis/wp12_claims_audit.py` for the first version,

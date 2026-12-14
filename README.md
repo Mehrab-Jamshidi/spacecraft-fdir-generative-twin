@@ -15,15 +15,17 @@ telemetry benchmark — under a **leak-free, channel-level held-out protocol**.
 > 📄 One-page summary: [`docs/Mehrab_Jamshidi_Thesis_OnePager.pdf`](docs/Mehrab_Jamshidi_Thesis_OnePager.pdf)
 
 > **Follow-up journal article.** The thesis's controllable-fault sensitivity analysis is
-> developed into a journal article, *Generating and validating synthetic fault datasets
-> for AI-based spacecraft fault detection* (M. Jamshidi, A. Colagrossi; in preparation;
-> working title). Its analysis is in [`paper/v2/`](paper/v2/): the campaign of October
-> 2026, run under a protocol fixed before it, and the analyses added for the third version
-> in November 2026, including a diffusion-model fault generator compared with the GAN and
-> a train-on-synthetic, test-on-real experiment. The analysis of the first version is kept
-> unchanged in [`paper/`](paper/). Each comes with a scripted audit of every number the
-> article quotes, and each manuscript version has a fixed tag (`v2.0-paper-revision`,
-> `v3.0-paper-revision`). The article corrects several statements made in the thesis —
+> developed into a journal article, *Generating and Validating Synthetic Fault Datasets
+> for AI-Based Spacecraft Fault Detection* (M. Jamshidi, A. Colagrossi; submitted to
+> *Aerospace*, MDPI, December 2026). Its analysis is in [`paper/v2/`](paper/v2/): the
+> campaign of October 2026, run under a protocol fixed before it, and the analyses added
+> for the third version in November 2026, including a diffusion-model fault generator
+> compared with the GAN and a train-on-synthetic, test-on-real experiment with its
+> controls. The analysis of the first version is kept unchanged in [`paper/`](paper/).
+> Each comes with a scripted audit of every number the article quotes.
+> **The version submitted to *Aerospace* is release `v4.0-aerospace-submission`**;
+> earlier manuscript versions have the tags `v2.0-paper-revision` and
+> `v3.0-paper-revision`. The article corrects several statements made in the thesis —
 > see [Corrections since the thesis](#corrections-since-the-thesis).
 
 ---
@@ -368,9 +370,9 @@ Large-language-model assistants were used as an aid, disclosed in full in
 [`AI_use_declaration.md`](AI_use_declaration.md). For the thesis (ChatGPT, Claude), they
 supported writing, coding and sanity-checking; the research objectives, experimental
 design, execution and scientific conclusions are the author's own. For the journal article,
-as its own declaration states, the first author used the AI assistant Claude (Anthropic) to
-write and debug the code, to support the analysis, to check the references, and to draft
-and edit the text; the authors reviewed and edited the content as needed and take full
+as its own declaration states, the first author used the AI assistant Claude (Anthropic;
+models Claude Opus 5.5 and Claude Haiku 5.5, through Claude Code) to write and debug the
+code, to support the analysis, to check the references, and to draft and edit the text; the authors reviewed and edited the content as needed and take full
 responsibility for it, and every number the article reports is checked against the result files by the
 scripted audits in `paper/`.
 

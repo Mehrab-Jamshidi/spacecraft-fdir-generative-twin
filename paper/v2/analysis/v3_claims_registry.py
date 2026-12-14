@@ -243,3 +243,34 @@ def fill_generators(reg):
         reg(d_, r["diff"], f"v3 TSTR paired difference {a} - {b}")
         reg(lo, r.lo95, f"v3 TSTR paired difference {a} - {b}, lower")
         reg(hi, r.hi95, f"v3 TSTR paired difference {a} - {b}, upper")
+
+    # training experiment: composition of the test set (Section 4.6)
+    z = np.load(OUT3 / "tstr_scores.npz")
+    y, owner = z["y"], z["owner"]
+    n_anom = pd.Series(owner[y == 1]).value_counts()
+    reg("786", int(y.sum()), "[int] training experiment: real anomaly windows of set H (test)")
+    reg("1200", int((y == 0).sum()), "training experiment: nominal test windows, 100 per clean stream of set H")
+    reg("541", int(n_anom.iloc[:3].sum()), "[int] anomalous test windows of the three largest test channels")
+    reg("300", int(sum((owner[y == 0] == ch).sum() for ch in n_anom.index[:3])),
+        "[int] nominal test windows of those three channels")
+
+    # training experiment: controls (v3_tstr_controls.py)
+    k = rd("tstr_controls.csv")
+    kv = lambda src, m: k[(k.source == src) & (k.metric == m)].iloc[0]  # noqa: E731
+    reg("0.85", kv("real", "within-channel AUC").value, "v3 TSTR within-channel AUC, real")
+    reg("0.85", kv("DDPM", "within-channel AUC").value, "v3 TSTR within-channel AUC, DDPM")
+    reg("0.83", kv("parametric", "within-channel AUC").value, "v3 TSTR within-channel AUC, parametric")
+    sp = k[k.metric.str.startswith("split-only")]
+    reg("0.45", sp.value.min(), "v3 TSTR split-only AUC, min over sources")
+    reg("0.52", sp.value.max(), "v3 TSTR split-only AUC, max over sources")
+    # "every interval containing 0.5": every lower bound below 0.5 and every upper above
+    reg("0.5", sp.lo95.max(), "v3 TSTR split-only AUC intervals: largest lower bound < 0.5", kind="lt")
+    reg("0.5", 1.0 - sp.hi95.min(), "v3 TSTR split-only AUC intervals: 1 - smallest upper bound < 0.5",
+        kind="lt")
+    pc = rd("tstr_controls_pairs.csv").set_index(["a", "b"])
+    for (a, b), (d_, lo, hi) in ((("DDPM", "real"), ("0.001", "-0.010", "0.013")),
+                                 (("real + DDPM", "real"), ("0.008", "-0.001", "0.027"))):
+        r = pc.loc[(a, b)]
+        reg(d_, r["diff"], f"v3 TSTR within-channel paired difference {a} - {b}")
+        reg(lo, r.lo95, f"v3 TSTR within-channel paired difference {a} - {b}, lower")
+        reg(hi, r.hi95, f"v3 TSTR within-channel paired difference {a} - {b}, upper")

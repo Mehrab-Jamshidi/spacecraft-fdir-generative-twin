@@ -11,8 +11,10 @@
 # --raw needs results/v2/raw/ (per-channel stored scores, about 1 GB, not committed),
 # which v2_campaign.py regenerates deterministically (run_v2_pipeline.sh --campaign).
 # --gpu adds v3_ddpm.py (about 35 min on an RTX 3050 Ti), v3_generator_compare.py and
-# v3_echo_lookback_paired.py (minutes each) and v3_tstr.py. Run one GPU job at a time:
-# two at once overflow 4 GB of GPU memory.
+# v3_echo_lookback_paired.py (minutes each), v3_tstr.py and v3_tstr_controls.py (which
+# retrains the classifiers of v3_tstr.py to check what they respond to). Run one GPU job at a
+# time: two at once overflow 4 GB of GPU memory. Without --gpu, v3_tstr_controls.py --stored
+# summarises the stored per-seed scores (results/v3/tstr_control_scores.npz).
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=${PY:-python}
@@ -34,6 +36,9 @@ if [[ "$mode" == "--raw" || "$mode" == "--gpu" ]]; then
 fi
 if [[ "$mode" == "--gpu" ]]; then
   $PY v3_tstr.py                     # train on synthetic, test on real
+  $PY v3_tstr_controls.py            # within-channel and split-only controls (retrains)
+else
+  $PY v3_tstr_controls.py --stored   # the same controls from the stored per-seed scores
 fi
 $PY v3_tables.py                     # tables/tab3_*.tex
 $PY v3_paper_figures.py              # figures/fig_v3_*.pdf and .png
