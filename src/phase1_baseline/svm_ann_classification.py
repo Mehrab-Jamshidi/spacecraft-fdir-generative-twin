@@ -38,16 +38,20 @@ We use WINDOW-LEVEL classification, not timestep-level, because:
   - Anomaly windows span tens to hundreds of timesteps (not single points)
   - Feature extraction requires context: you cannot compute variance or
     autocorrelation on a single timestep
-  - This matches how Hundman et al. (2018) define their evaluation protocol
-    (point-adjust: if any point in a window is detected, the whole window counts)
+  - This matches the point-adjust convention (if any point in a window is
+    detected, the whole window counts).
+    (Correction, December 2026: point-adjust was introduced by Xu et al., WWW
+    2018, and adopted for SMAP/MSL by Su et al., KDD 2019. Hundman et al. 2018
+    score anomalous events, not point-adjusted windows.)
 
 WINDOW PARAMETERS
 -----------------
   WINDOW_SIZE = 64  timesteps   (approx 1 minute at typical SMAP cadence)
   STEP_SIZE   = 16  timesteps   (75% overlap — gives dense coverage)
 
-These values follow the convention in the time-series anomaly detection
-literature and are consistent with Hundman et al. (2018).
+These values follow common practice in the time-series anomaly detection
+literature. (Correction, December 2026: they are this project's choice; the
+detector of Hundman et al. 2018 uses longer input sequences.)
 
 FEATURES EXTRACTED PER WINDOW (6 features)
 -------------------------------------------

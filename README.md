@@ -150,7 +150,7 @@ detector — no real fault labels required.
 │   │       └── spacecraft_fdir_m.m
 │   ├── phase2_detectors/
 │   │   ├── vae_anomaly_detection.py
-│   │   ├── vae_point_adjust.py                 # Hundman-comparable point-adjust protocol
+│   │   ├── vae_point_adjust.py                 # point-adjust protocol (Xu et al., 2018)
 │   │   └── lstm_regression.py
 │   ├── phase3_gan/
 │   │   └── wgan_gp_clean.py                    # class-conditional WGAN-GP, 61 train channels only
@@ -294,10 +294,12 @@ article's campaign in [`paper/`](paper/) uses deterministic kernels and re-execu
   in exactly that sense — methods directed *toward* such a twin, not a twin delivered.
 - **Point-adjust inflates absolute F1.** As Kim et al. (2022) show, crediting a whole
   ground-truth segment when any single step inside it is flagged raises scores substantially on
-  datasets with long anomaly segments. It is used here because it is the protocol under which
-  the Hundman et al. benchmark is reported, and it is applied identically to every method — so
-  the *relative* ordering of methods, on which the argument rests, is unaffected. Absolute
-  values are benchmark-comparable under point-adjust, not point-wise scores.
+  datasets with long anomaly segments. The thesis used it as the protocol most results on this
+  benchmark are reported under. It was introduced by Xu et al. (2018) and adopted for SMAP/MSL
+  by Su et al. (2019); Hundman et al. (2018) themselves score anomalous events, not
+  point-adjusted steps. It is applied identically to every method, so the *relative* ordering
+  of methods, on which the argument rests, is unaffected; absolute values are comparable with
+  other point-adjusted scores, not with point-wise ones.
 - Results are reported on a **single** stratified 61/20 split (n = 20). Significance is
   therefore reported as the *absence of a detectable difference* (paired Wilcoxon), not as
   proof of equality. The SVM substitution gap is 0.157, 95% CI [−0.04, +0.35] — wide, and
@@ -314,12 +316,13 @@ article's campaign in [`paper/`](paper/) uses deterministic kernels and re-execu
   window than genuinely unseen real windows do.
 - The sensitivity surface characterises detectability of **generator-produced** faults
   parameterised by the injection model, not of arbitrary physical faults. The thesis left its
-  transfer to real faults unvalidated; the journal article tests it against the 25 real
-  anomalies of the held-out channels, scored by the same trained detector. The surface ranks
-  real-fault detection better when a real fault's severity is measured in the quantity the
-  detector responds to (Spearman ρ = 0.80, against 0.47 with a distributional measure). The
-  difference is a consistent direction, not an established effect at 20 channels
-  ([`paper/`](paper/)).
+  transfer to real faults unvalidated. The journal article tests it: on the held-out channels
+  the envelopes ranked real-fault detection well, an exploratory result (the first version, in
+  [`paper/`](paper/), reported Spearman ρ = 0.80 with a predictive severity statistic against
+  0.47 with a distributional one), but a test fixed in advance on 48 independent channels did
+  not confirm that the envelope predicts which real faults are detected, and the faults'
+  amplitude alone discriminates better ([`paper/v2/`](paper/v2/); see
+  [Corrections](#corrections-since-the-thesis)).
 - "Oracle" appears in two distinct senses: the **within-run** oracle (best threshold for the
   Phase-4 detector, bounding the threshold-rule study) and the **real-data** oracle (best
   real-trained detector, shown for reference). They are labelled separately wherever they appear.
